@@ -151,12 +151,21 @@ end
 -- `--version` here. lspconfig's tsc config falls back to a `tsc` on $PATH when
 -- the project-local one can't answer `--version`, so mason installs one (see
 -- mason_skip below) as the backstop for those projects.
+--
+-- The nearest `node_modules` isn't necessarily the one holding typescript: in a
+-- monorepo each package can have its own (with just `.bin` or a tool cache)
+-- while typescript sits in the workspace root's. So walk up the way Node
+-- resolution does and judge the first `node_modules/typescript/lib` found.
 local function native_ts(bufnr)
-  local root = vim.fs.root(bufnr, "node_modules")
-  if not root then return false end
-  local lib = root .. "/node_modules/typescript/lib/"
-  return vim.uv.fs_stat(lib .. "tsc.js") ~= nil
-    and vim.uv.fs_stat(lib .. "tsserver.js") == nil
+  local lib = vim.fs.find("node_modules/typescript/lib", {
+    path = vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)),
+    upward = true,
+    type = "directory",
+    limit = 1,
+  })[1]
+  if not lib then return false end
+  return vim.uv.fs_stat(lib .. "/tsc.js") ~= nil
+    and vim.uv.fs_stat(lib .. "/tsserver.js") == nil
 end
 
 --- Attach lspconfig's `name` server only to buffers where `want(bufnr)`. `cmd`
