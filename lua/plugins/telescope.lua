@@ -13,15 +13,13 @@ vim.keymap.set("n", "<Leader>fo",
 -- Pick files and put `@/abs/path` references at the cursor instead of opening
 -- them (Claude Code file mentions). Multi-select (<Tab>) inserts all of them.
 -- Meant for insert mode: the cursor position is captured up front and insert
--- mode is resumed after the inserted text.
-local function insert_file_refs()
+-- mode is resumed after the inserted text. `opts` go to `find_files`.
+local function insert_path_refs(opts)
   local actions = require("telescope.actions")
   local action_state = require("telescope.actions.state")
   local win = vim.api.nvim_get_current_win()
   local row, col = unpack(vim.api.nvim_win_get_cursor(win))
-  builtin.find_files({
-    hidden = true,
-    prompt_title = "Insert @path",
+  builtin.find_files(vim.tbl_extend("force", opts, {
     attach_mappings = function(prompt_bufnr)
       actions.select_default:replace(function()
         local entries = action_state.get_current_picker(prompt_bufnr):get_multi_selection()
@@ -48,13 +46,24 @@ local function insert_file_refs()
       end)
       return true
     end,
-  })
+  }))
 end
 
 -- Only in Claude Code prompt buffers: its external editor (Ctrl+G) opens
 -- `$TMPDIR/claude-prompt-<id>.md` and passes no env marker.
 if vim.api.nvim_buf_get_name(0):match("/claude%-prompt%-[^/]*%.md$") then
-  vim.keymap.set("i", "<C-o>", insert_file_refs, { buffer = 0, desc = "Insert @file path [Telescope]" })
+  vim.keymap.set("i", "<C-o>",
+    bind(insert_path_refs, { hidden = true, prompt_title = "Insert @file" }),
+    { buffer = 0, desc = "Insert @file path [Telescope]" }
+  )
+  -- Directories, including gitignored ones (`file_ignore_patterns` still apply).
+  vim.keymap.set("i", "<C-S-o>",
+    bind(insert_path_refs, {
+      prompt_title = "Insert @dir",
+      find_command = { "fd", "--type", "d", "--hidden", "--no-ignore", "--exclude", ".git" },
+    }),
+    { buffer = 0, desc = "Insert @dir path, ignoring .gitignore [Telescope]" }
+  )
 end
 
 vim.keymap.set("n", "<Leader>ff",
