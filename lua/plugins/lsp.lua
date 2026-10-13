@@ -69,7 +69,28 @@ local function format()
   -- "fallback" only kicks in for filetypes with no conform formatter, so stylua
   -- and biome/prettier still win where they're configured; rust, zig etc. get
   -- formatted by their language server instead of silently doing nothing.
-  require("conform").format({ async = true, lsp_format = "fallback" })
+  local conform = require("conform")
+  local buf = vim.api.nvim_get_current_buf()
+  local names = vim.tbl_map(function(f) return f.name end, conform.list_formatters_to_run(buf))
+  local uses_lsp = #names == 0
+  local by = uses_lsp and "LSP" or table.concat(names, ", ")
+  local toast_opts = { annote = "Format", key = "format" }
+  conform.format({ bufnr = buf, async = true, lsp_format = "fallback" }, function(err, did_edit)
+    -- Servers answer `null` when there is nothing to change (rust-analyzer
+    -- does; the spec allows `TextEdit[] | null`), which conform reports as
+    -- this error.
+    if err == "No result returned from LSP formatter" then
+      err, did_edit = nil, false
+    end
+    if err then
+      -- conform notifies CLI formatter errors itself, but passes LSP ones
+      -- (and "no formatter at all") straight to this callback.
+      if uses_lsp then G.utils.toast(err, vim.log.levels.WARN, toast_opts) end
+      return
+    end
+    local msg = did_edit and ("Formatted with " .. by) or ("Already formatted (" .. by .. ")")
+    G.utils.toast(msg, nil, toast_opts)
+  end)
 end
 vim.keymap.set({ "n", "v" }, "<Leader>lf", format, { desc = "Format [LSP], [Conform]" })
 
@@ -85,7 +106,7 @@ local function on_attach(client, buffer)
   local function definition()
     vim.api.nvim_create_autocmd("CursorMoved", {
       once = true,
-      callback = function() require("custom").utils.center_move()() end,
+      callback = function() require("utils").center_move()() end,
       desc = "Center move after async lsp definition jump",
     })
     -- ts_ls returns both the class declaration and its constructor for a

@@ -1,5 +1,5 @@
 local harpoon = require("harpoon")
-local utils = require("custom").utils
+local utils = require("utils")
 
 harpoon:setup({
   settings = {

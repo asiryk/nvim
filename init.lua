@@ -2,10 +2,13 @@
 -- with vim.pack nothing does, and it is worth ~25ms of startup here.
 vim.loader.enable()
 
-require("custom")
+L = {} --- for language-specific storage
+G = { utils = require("utils") }
+require("logger")
 require("defaults")
 require("fold")
 require("keymaps")
+require("commands")
 require("menu")
 vim.cmd.colorscheme("custom")
 require("plugins.pack")
