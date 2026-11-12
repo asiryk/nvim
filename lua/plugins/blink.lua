@@ -35,6 +35,8 @@ require("blink.cmp").setup({
     ["<C-l>"] = { "snippet_forward", "fallback" },
     ["<C-h>"] = { "snippet_backward", "fallback" },
     ["<C-k>"] = { "show_signature", "fallback" },
+    ["<C-n>"] = { "show", "select_next", "fallback" },
+    ["<C-p>"] = { "show", "select_prev", "fallback" },
   },
   sources = {
     providers = {
