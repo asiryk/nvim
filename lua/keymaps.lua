@@ -34,7 +34,11 @@ do
 end
 
 vim.keymap.set("t", "<Esc><Esc>", [[<C-\><C-n>]], { desc = "Exit terminal mode [User]" })
-vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Turn off hlsearch with Esc [User]" })
+-- Also clears multicursors: Nvim 0.13 does that in the default <C-L>, which harpoon overrides.
+vim.keymap.set("n", "<Esc>", function()
+  vim.cmd.nohlsearch()
+  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+end, { desc = "Turn off hlsearch and clear multicursors [User]" })
 
 vim.api.nvim_create_user_command(
   "WrapSelection",
