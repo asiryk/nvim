@@ -162,6 +162,7 @@ local default_plugins = {
   "spellfile_plugin",
   "zip",
   "zipPlugin",
+  "nvim_zip_plugin", -- 0.13+ Lua zip browser (g:loaded_nvim_zip_plugin)
   "tutor",
   "rplugin",
 }

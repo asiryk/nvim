@@ -28,7 +28,7 @@ function F.init_autocmds()
     group = group,
     callback = function()
       if vim.api.nvim_get_mode()["mode"] == "no" then
-        vim.hl.on_yank({ higroup = "Visual", timeout = 75 })
+        vim.hl.hl_op({ higroup = "Visual", timeout = 75 })
       end
     end,
   })

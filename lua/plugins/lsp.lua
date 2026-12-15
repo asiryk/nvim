@@ -182,6 +182,7 @@ local function native_ts(bufnr)
     path = vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)),
     upward = true,
     type = "directory",
+    follow = true, -- 0.13 stopped following symlinks by default
     limit = 1,
   })[1]
   if not lib then return false end

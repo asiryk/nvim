@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Overview
 
-Personal Neovim configuration targeting Neovim 0.12+. All configuration is in Lua. No build/test/lint commands — changes are validated by restarting Neovim.
+Personal Neovim configuration targeting Neovim 0.13+. All configuration is in Lua. No build/test/lint commands — changes are validated by restarting Neovim.
 
 **Keep this file current:** when editing code that changes a feature, convention, or architectural detail documented here, update the corresponding section in this file as part of the same change.
 

@@ -192,7 +192,7 @@ function F.get_pr_url()
   if host:match("github") then
     url = ("https://%s/%s/pull/new/%s"):format(host, path, branch)
   elseif host:match("gitlab") then
-    local encoded_branch = vim.uri_encode(branch)
+    local encoded_branch = vim.uri.encode(branch)
     url = ("https://%s/%s/-/merge_requests/new?merge_request%%5Bsource_branch%%5D=%s"):format(
       host,
       path,
