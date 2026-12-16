@@ -3,10 +3,73 @@ local builtin = require("telescope.builtin")
 local bind = require("plenary.fun").bind
 local themes = require("telescope.themes")
 
+-- Excluded by ripgrep/fd themselves (gitignore-style globs, matched at any
+-- depth; a trailing `/` matches directories only), so ignored files are never
+-- read or sent to telescope. Used by find_files, live_grep/grep_string, and
+-- the @dir picker; other pickers (buffers, LSP, ...) don't filter.
+local ignore_globs = {
+  -- folders
+  ".git/",
+  "node_modules/",
+  "bin/",
+  "obj/",
+
+  -- files
+  "*.ogg",
+  "*.m4a",
+  "*.log",
+  "*.png",
+  "*.jpg",
+  "*.wav",
+  "*.webp",
+  "*.fnt",
+  "*.woff",
+  "*.woff2",
+  "*.atlas",
+  "*.spine",
+  "package-lock.json",
+}
+
+local function rg_ignore_args()
+  return vim.tbl_map(function(glob) return "--glob=!" .. glob end, ignore_globs)
+end
+
+-- fd's --exclude takes the same globs, but without the trailing `/`.
+local function fd_exclude_args()
+  local args = {}
+  for _, glob in ipairs(ignore_globs) do
+    vim.list_extend(args, { "--exclude", (glob:gsub("/$", "")) })
+  end
+  return args
+end
+
 local function find_nvim_config() builtin.find_files({ cwd = "~/.config/nvim/" }) end
 
+-- Wrap a picker so its prompt survives closing: the text is saved when the
+-- prompt buffer is left (any close path: <Esc>, <CR>, <C-c>) and passed back
+-- as `default_text` on the next open. `key` scopes the memory per picker.
+local saved_prompts = {}
+local function persistent(key, picker, opts)
+  return function()
+    picker(vim.tbl_extend("force", opts or {}, {
+      default_text = saved_prompts[key],
+      attach_mappings = function(prompt_bufnr)
+        vim.api.nvim_create_autocmd("BufLeave", {
+          buffer = prompt_bufnr,
+          once = true,
+          callback = function()
+            local current = require("telescope.actions.state").get_current_picker(prompt_bufnr)
+            if current then saved_prompts[key] = current:_get_prompt() end
+          end,
+        })
+        return true
+      end,
+    }))
+  end
+end
+
 vim.keymap.set("n", "<Leader>fo",
-  bind(builtin.find_files, { hidden = true }),
+  persistent("find_files", builtin.find_files, { hidden = true }),
   { desc = "Find files [Telescope]" }
 )
 
@@ -56,18 +119,20 @@ if vim.api.nvim_buf_get_name(0):match("/claude%-prompt%-[^/]*%.md$") then
     bind(insert_path_refs, { hidden = true, prompt_title = "Insert @file" }),
     { buffer = 0, desc = "Insert @file path [Telescope]" }
   )
-  -- Directories, including gitignored ones (`file_ignore_patterns` still apply).
+  -- Directories, including gitignored ones (`ignore_globs` still apply).
   vim.keymap.set("i", "<C-S-o>",
     bind(insert_path_refs, {
       prompt_title = "Insert @dir",
-      find_command = { "fd", "--type", "d", "--hidden", "--no-ignore", "--exclude", ".git" },
+      find_command = function()
+        return vim.list_extend({ "fd", "--type", "d", "--hidden", "--no-ignore" }, fd_exclude_args())
+      end,
     }),
     { buffer = 0, desc = "Insert @dir path, ignoring .gitignore [Telescope]" }
   )
 end
 
 vim.keymap.set("n", "<Leader>ff",
-  bind(builtin.live_grep, { additional_args = { "--hidden", "--fixed-strings" } }),
+  persistent("live_grep", builtin.live_grep, { additional_args = { "--hidden", "--fixed-strings" } }),
   { desc = "Find text [Telescope]" }
 )
 
@@ -81,34 +146,21 @@ vim.keymap.set("n", "<Leader>fk", builtin.keymaps, { desc = "Find keymaps [Teles
 vim.keymap.set("n", "<Leader>fm", builtin.marks, { desc = "Find marks [Telescope]" })
 vim.keymap.set("n", "<Leader>fs", builtin.spell_suggest, { desc = "Suggest spell fixes under cursor [Telescope]" })
 
-local ignore_files = {
-  -- folders
-  ".git/",
-  "node_modules/",
-  "bin/",
-  "obj/",
-
-  -- files
-  "^.*%.ogg$",
-  "^.*%.m4a$",
-  "^.*%.log$",
-  "^.*%.png$",
-  "^.*%.jpg$",
-  "^.*%.wav$",
-  "^.*%.webp$",
-  "^.*%.fnt$",
-  "^.*%.woff?2$",
-  "^.*%.atlas$",
-  "^.*%.spine$",
-  "^.*package%-lock.json$",
-}
-
 local options = {
   defaults = {
     winblend = vim.o.pumblend,
     prompt_prefix = "",
     selection_caret = "  ",
-    file_ignore_patterns = ignore_files,
+    vimgrep_arguments = vim.list_extend({
+      "rg", "--color=never", "--no-heading", "--with-filename", "--line-number", "--column", "--smart-case",
+    }, rg_ignore_args()),
+  },
+  pickers = {
+    -- A function, not a table: find_files appends `--hidden` etc. to the
+    -- table it gets, so a shared one would grow with every call.
+    find_files = {
+      find_command = function() return vim.list_extend({ "rg", "--files", "--color=never" }, rg_ignore_args()) end,
+    },
   },
   extensions = {
     ["ui-select"] = {
@@ -118,6 +170,17 @@ local options = {
 }
 
 telescope.setup(options)
+-- fzf-native also brings fzf's search syntax to every picker's prompt.
+-- Space-separated terms are ANDed; `|` ORs the terms on either side of it.
+--   sbtrkt      fuzzy match
+--   'wild       exact match (substring)
+--   ^music      prefix match
+--   .lua$       suffix match (e.g. filter by extension)
+--   !fire       exclude exact match
+--   !^music     exclude prefix match
+--   !.mp3$      exclude suffix match
+-- Example: `^lua/ .lua$ !palette` (Lua files under lua/, no palettes)
+--          `.lua$ | .vim$`         (Lua or Vim files)
 telescope.load_extension("fzf")
 telescope.load_extension("ui-select")
 
