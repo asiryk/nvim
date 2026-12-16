@@ -176,7 +176,22 @@ require("fidget").setup({})
 -- Deferred rather than hung off `FileType qf` (its `event` under lazy.nvim):
 -- quicker installs its own `FileType qf` handler, which would not fire for the
 -- very buffer whose FileType event triggered the setup.
-defer(function() require("quicker").setup({}) end)
+-- Editing is off so the qf buffer stays 'nomodifiable' (no accidental insert
+-- mode edits); `dd` only removes the entry from the list.
+defer(function()
+  require("quicker").setup({
+    edit = { enabled = false },
+    on_qf = function(buf)
+      vim.keymap.set("n", "dd", function()
+        local items = vim.fn.getqflist()
+        local lnum = vim.fn.line(".")
+        table.remove(items, lnum)
+        vim.fn.setqflist({}, "r", { items = items })
+        vim.fn.cursor(math.min(lnum, #items), 1)
+      end, { buffer = buf })
+    end,
+  })
+end)
 
 do -- flash
   -- Keymaps are registered eagerly and `require` inside the callback, so the

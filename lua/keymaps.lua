@@ -20,8 +20,9 @@ vim.keymap.set("n", "<leader>taq", "<cmd>tabo<CR>", { desc = "Close all other ta
 do
   vim.keymap.set("n", "<M-o>", "<cmd>copen<CR>", { desc = "Quickfix list open [User]" })
   vim.keymap.set("n", "<M-q>", "<cmd>cclose<CR>", { desc = "Quickfix list close [User]" })
-  vim.keymap.set("n", "<M-j>", "<cmd>cnext<CR>zz", { desc = "Quickfix list next item [User]" })
-  vim.keymap.set("n", "<M-k>", "<cmd>cprev<CR>zz", { desc = "Quickfix list prev item [User]" })
+  -- Wrap around at the ends (E553: No more items)
+  vim.keymap.set("n", "<M-j>", "<cmd>try | cnext | catch /E553/ | cfirst | endtry<CR>zz", { desc = "Quickfix list next item [User]" })
+  vim.keymap.set("n", "<M-k>", "<cmd>try | cprev | catch /E553/ | clast | endtry<CR>zz", { desc = "Quickfix list prev item [User]" })
   vim.api.nvim_create_autocmd("FileType", {
     pattern = "qf",
     group = keymaps_augroup,
