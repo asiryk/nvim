@@ -46,6 +46,7 @@ Plugins install to `stdpath("data")/site/pack/core/opt`; treesitter parsers live
 - `<Leader>t*` — Tab management
 - `<Leader>x*` — Execute Lua code
 - `<Leader>y*` — Copy to system clipboard (`yp` absolute file path, `yr` path relative to cwd)
+- `>` (normal mode) repeats the last motion via the `CmdAtom` event (`:h motion-repeat`, Neovim 0.13), mirroring `.` for edits. It replaces the builtin shift-right operator in normal mode only; visual `>` still indents. `gt`/`gT` are whitelisted by `cmd`, because tab switches emit a `normal` atom with `moved = false` and the doc example's filter would skip them
 - Ukrainian keyboard layout is mapped to English equivalents in normal/visual/operator modes
 
 **Custom features:**

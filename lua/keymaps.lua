@@ -6,7 +6,6 @@ local keymaps_augroup = vim.api.nvim_create_augroup("keymaps", {})
 vim.keymap.set("n", "<bs>", "<nop>", { desc = "Unmap backspace [User]" })
 vim.keymap.set("n", "<space>", "<nop>", { desc = "Unmap space [User]" })
 vim.g.mapleader = " " -- vim.keymap.set Leader key
-vim.g.maplocalleader = ","
 
 vim.keymap.set("i", "<M-BS>", "<Esc>ciw", { desc = "Delete whole word [User]" })
 
@@ -31,6 +30,29 @@ do
       vim.keymap.set("n", "q", ":cclose<CR>", { buffer = buf, silent = true, desc = "Close quickfix list [User]" })
     end
   })
+end
+
+-- ">" repeats the last motion (:h motion-repeat), mirroring "." for edits.
+-- Replaces the builtin shift-right operator in normal mode; visual ">" still
+-- indents. Tab switches emit a "normal" CmdAtom with moved=false (the cursor
+-- doesn't move within a buffer), so gt/gT are whitelisted explicitly.
+do
+  local repeatable = { gt = true, gT = true }
+  local last
+  vim.api.nvim_create_autocmd("CmdAtom", {
+    group = keymaps_augroup,
+    callback = function(ev)
+      local d = ev.data
+      local motion = d.moved or ev.match == "motion" or repeatable[d.cmd]
+      if motion and not (d.changed or d.lhs == ">") then last = d end
+    end,
+  })
+  vim.keymap.set("n", ">", function()
+    -- CmdAtom is deferred; schedule the replay, in case ">" follows a motion.
+    vim.schedule(function()
+      if last then vim.api.nvim_feedkeys(last.keys or last.lhs, last.keys and "n" or "m", false) end
+    end)
+  end, { desc = "Repeat last motion [User]" })
 end
 
 vim.keymap.set("t", "<Esc><Esc>", [[<C-\><C-n>]], { desc = "Exit terminal mode [User]" })
