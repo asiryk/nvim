@@ -117,6 +117,7 @@ return {
 
   -- ─── Search / Match ───
   cur_search  = { fg = c.fg, bg = c.search },
+  mcursor     = { fg = c.hint, reverse = true },
   inc_search  = { fg = c.bg, bg = c.search },
   match_paren = { fg = c.fg, bg = c.visual },
   search      = { fg = c.fg, bg = c.search },

@@ -104,6 +104,7 @@ return {
   lsp_tm_var_static  = { fg = c.black },
 
   cur_search  = { bg = c.light_yellow },
+  mcursor     = { fg = c.blue, reverse = true },
   inc_search  = { bg = c.light_yellow },
   match_paren = { bold = true },
   search      = { bg = c.light_yellow },

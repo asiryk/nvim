@@ -25,6 +25,10 @@ return {
   FoldColumn       = "fold_column",
   Folded           = "folded",
   LineNr           = "line_nr",
+  -- Multicursor (0.13). Drawn as an extmark, so any matchadd() over it
+  -- (mini.cursorword) wins the bg. Roles use `reverse` + fg: the match
+  -- can't override attributes it doesn't set, so the cell stays a block.
+  MCursor          = "mcursor",
   MoreMsg          = "more_msg",
   NonText          = "non_text",
   Normal           = "normal",

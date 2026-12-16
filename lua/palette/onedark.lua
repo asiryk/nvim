@@ -114,6 +114,7 @@ return {
 
   -- ─── Search / Match ───
   cur_search  = { fg = c.bg0, bg = c.orange },
+  mcursor     = { fg = c.blue, reverse = true },
   inc_search  = { fg = c.bg0, bg = c.orange },
   match_paren = { fg = "none", bg = c.grey },
   search      = { fg = c.bg0, bg = c.bg_yellow },

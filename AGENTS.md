@@ -67,6 +67,7 @@ Plugins install to `stdpath("data")/site/pack/core/opt`; treesitter parsers live
 
 **Color-rendering choices:**
 - mini.hipatterns' `hex_color` highlighter is customized to render a colored square (virt_text) next to each `#rrggbb` literal instead of recoloring the hex text itself. Per-color hl groups and `extmark_opts` tables are cached, and a ColorScheme autocmd re-registers them after `theme.apply_theme`'s `hi clear`.
+- `MCursor` (Neovim 0.13 multicursor) uses the per-palette `mcursor` role `{ fg = <blue>, reverse = true }` instead of the default link to `CurSearch`. Nvim draws the cursors as extmarks, and a `matchadd()` (mini.cursorword) on the same cell replaces their background. The match does not set `reverse` or `fg`, so those still apply and the cursor stays a colored block under cursorword.
 - LSP document color is disabled via `client.server_capabilities.colorProvider = nil` in `on_attach` — servers (e.g. lua_ls) paint `LspDocumentColor_<hex>_*` highlights that conflict with the hipatterns approach.
 
 **Known quirks:**
