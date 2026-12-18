@@ -170,6 +170,26 @@ local options = {
 }
 
 telescope.setup(options)
+
+-- Absolute line numbers in the previewer. Telescope has no option for it, and
+-- the preview float is `style = "minimal"`, which Neovim re-applies (number
+-- off) every time a buffer is put in the window. So the numbers are turned
+-- back on inside the same call that swaps the buffer, before any redraw;
+-- setting them later (e.g. from `User TelescopePreviewerLoaded`, which fires
+-- in a separate scheduled callback) makes them blink in on every entry.
+-- Every previewer swap goes through this helper, and the picker gives the
+-- preview window this winhl when it creates it.
+local telescope_utils = require("telescope.utils")
+local win_set_buf_noautocmd = telescope_utils.win_set_buf_noautocmd
+---@diagnostic disable-next-line: duplicate-set-field
+telescope_utils.win_set_buf_noautocmd = function(win, buf)
+  win_set_buf_noautocmd(win, buf)
+  if vim.wo[win].winhighlight:find("TelescopePreviewNormal", 1, true) and vim.bo[buf].buftype ~= "terminal" then
+    vim.wo[win][0].number = true
+    vim.wo[win][0].relativenumber = false
+  end
+end
+
 -- fzf-native also brings fzf's search syntax to every picker's prompt.
 -- Space-separated terms are ANDed; `|` ORs the terms on either side of it.
 --   sbtrkt      fuzzy match
