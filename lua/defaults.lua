@@ -29,7 +29,7 @@ vim.o.spelllang = "uk,en"
 -- vim.o.conceallevel = 2
 
 -- Set character for vim diff (removed lines)
-vim.opt.fillchars:append({ diff = "╱" })
+vim.opt.fillchars:append("diff:╱")
 vim.opt.listchars = { trail = "·", tab = "  ", nbsp = "␣" } -- tab = "» ",
 
 vim.filetype.add({ extension = { log = "log" } })
