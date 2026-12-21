@@ -120,7 +120,11 @@ vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "CursorHoldI", "FocusGai
   group = defaults_augroup,
   pattern = "*",
   callback = function()
-    if vim.fn.mode() ~= "c" then vim.cmd("silent! checktime") end
+    if vim.fn.mode() == "c" then return end
+    -- Inside an autocmd nvim postpones :checktime until the autocmd is done,
+    -- which is outside `silent!`: a deleted file then shows E211 and stalls
+    -- for a second. Scheduling runs the check here, under `silent!`.
+    vim.schedule(function() vim.cmd("silent! checktime") end)
   end,
 })
 
