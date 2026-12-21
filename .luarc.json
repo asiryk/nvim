@@ -1,5 +1,9 @@
 {
-  "runtime": { "version": "LuaJIT" },
+  "runtime": {
+    "version": "LuaJIT",
+    "path": ["lua/?.lua", "lua/?/init.lua"],
+    "pathStrict": true
+  },
   "diagnostics": { "globals": ["vim", "G", "L", "PopUpMenu"] },
   "workspace": { "checkThirdParty": false }
 }
