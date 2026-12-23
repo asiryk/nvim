@@ -20,6 +20,14 @@ for _, arg in pairs(vim.v.argv) do
   if arg == "+Man!" or arg == "Man!" then return end
 end
 
+-- `nvim --noplugin` (for example tgr's chat viewer): skip vim.pack plugins too.
+if not vim.o.loadplugins then
+  -- --noplugin also skips Neovim's built-in file watcher for 'autoread';
+  -- keep it, so a file that changes on disk reloads.
+  pcall(function() require("nvim.autoread").enable() end)
+  return
+end
+
 local function gh(repo) return "https://github.com/" .. repo end
 
 -- ─────────────────────────── Build hooks ─────────────────────────────────────
