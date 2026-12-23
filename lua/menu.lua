@@ -1,3 +1,11 @@
+-- The menu calls plugins (gitsigns, diffview), which `nvim --noplugin` skips
+-- (see plugins/pack.lua); show no right-click menu then (right click
+-- extends the selection, the rest of the mouse still works).
+if not vim.o.loadplugins then
+  vim.o.mousemodel = "extend"
+  return
+end
+
 vim.cmd([[
   aunmenu PopUp
   vnoremenu PopUp.Cut                     "+x
