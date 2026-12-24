@@ -48,11 +48,16 @@ local function find_nvim_config() builtin.find_files({ cwd = "~/.config/nvim/" }
 -- Wrap a picker so its prompt survives closing: the text is saved when the
 -- prompt buffer is left (any close path: <Esc>, <CR>, <C-c>) and passed back
 -- as `default_text` on the next open. `key` scopes the memory per picker.
+-- With a restored prompt the picker opens in normal mode (browse the results
+-- right away); with an empty one, in insert mode.
 local saved_prompts = {}
 local function persistent(key, picker, opts)
   return function()
+    local saved = saved_prompts[key]
+    local has_saved = saved ~= nil and saved ~= ""
     picker(vim.tbl_extend("force", opts or {}, {
-      default_text = saved_prompts[key],
+      default_text = saved,
+      initial_mode = has_saved and "normal" or "insert",
       attach_mappings = function(prompt_bufnr)
         vim.api.nvim_create_autocmd("BufLeave", {
           buffer = prompt_bufnr,
